@@ -1,0 +1,35 @@
+:root { --gray: #d4d0c8; --navy: navy; }
+body { background: #557e7e; margin: 0; font-family: Tahoma; font-size: 14px; }
+.hidden { display: none !important; }
+
+@media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    body { background: white; }
+}
+.print-only { display: none; padding: 20px; font-family: Courier; }
+
+.auth-overlay { height: 100vh; display: flex; align-items: center; justify-content: center; }
+.auth-card { background: var(--gray); border: 3px solid; border-color: white gray gray white; }
+.window-header { background: var(--navy); color: white; padding: 8px; font-weight: bold; }
+.window-body { padding: 15px; display: flex; flex-direction: column; gap: 5px; }
+
+.classic-border { border: 3px solid; border-color: white gray gray white; background: #e0e0e0; padding: 15px; margin: 10px; }
+input, select { border: 2px inset gray; padding: 10px; font-size: 16px; font-weight: bold; width: 100%; box-sizing: border-box; margin-bottom: 5px; }
+.final-total { background: rgb(255, 255, 255) !important; color: #000000 !important; font-size: 30px !important; text-align: right; }
+
+.classic-table { width: 100%; border-collapse: collapse; background: white; margin-top: 5px; }
+.classic-table th { background: silver; border: 1px solid gray; padding: 5px; font-size: 11px; }
+.classic-table td { border: 1px solid #ccc; padding: 8px; font-weight: bold; text-align: center; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+.dash-card { background: white; border: 3px inset gray; padding: 10px; text-align: center; }
+
+.footer-nav { position: fixed; bottom: 0; width: 100%; background: var(--gray); padding: 10px; display: flex; gap: 5px; border-top: 3px solid white; flex-wrap: wrap; }
+.footer-nav button { padding: 8px; font-weight: bold; cursor: pointer; }
+.btn-save { background: #bdf9bd !important; }
+.btn-exit { background: #f9bdbd !important; }
+.nav-spacer { flex: 1; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.dropdown { position: absolute; background: white; border: 2px solid #000; width: 90%; max-height: 150px; overflow-y: auto; z-index: 1000; }

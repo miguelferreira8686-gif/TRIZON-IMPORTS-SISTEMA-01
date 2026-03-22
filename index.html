@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIZON ERP - CLOUD v6.0</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+</head>
+<body class="classic-app">
+
+    <div id="login-screen" class="auth-overlay">
+        <div class="auth-card">
+            <div class="window-header">TRIZON SYSTEM - LOGIN NUVEM</div>
+            <div class="window-body">
+                <input type="text" id="user-input" placeholder="USUÁRIO">
+                <input type="password" id="pass-input" placeholder="SENHA">
+                <button class="classic-btn btn-large" onclick="auth()">ENTRAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-system" class="app-container hidden">
+        <header class="sys-header no-print">
+            <div class="sys-title">TRIZON IMPORTS LTDA | GESTÃO</div>
+            <div id="welcome-msg"></div>
+        </header>
+
+        <main class="content no-print">
+            <section id="section-vendas" class="content-section">
+                <div class="classic-border">
+                    <div class="section-title">LANÇAMENTO DE PEDIDO (VENDA)</div>
+                    <div class="input-grid">
+                        <input type="text" id="p-cliente" placeholder="NOME DO CLIENTE / EMPRESA">
+                        <input type="number" id="p-desconto" placeholder="DESCONTO %" oninput="renderCarrinho()">
+                    </div>
+                    <div class="search-area" style="margin-top:10px">
+                        <input type="text" id="p-busca" placeholder="BUSCAR PRODUTO..." oninput="buscarProduto()">
+                        <div id="busca-resultados" class="dropdown"></div>
+                    </div>
+                    <table class="classic-table">
+                        <thead><tr><th>SKU</th><th>PRODUTO</th><th>QTD</th><th>UNIT.</th><th>SUB</th><th>AÇÃO</th></tr></thead>
+                        <tbody id="lista-carrinho"></tbody>
+                    </table>
+                    <input type="text" id="total-pedido-venda" class="final-total" readonly value="R$ 0,00">
+                </div>
+            </section>
+
+            <section id="section-faturamento" class="content-section hidden admin-only">
+                <div class="window-header">💰 FATURAMENTO DE VENDAS</div>
+                <table class="classic-table">
+                    <thead><tr><th>Nº</th><th>CLIENTE</th><th>VALOR</th><th>VENDEDOR</th><th>AÇÃO</th></tr></thead>
+                    <tbody id="body-faturamento"></tbody>
+                </table>
+            </section>
+
+            <section id="section-dash" class="content-section hidden admin-only">
+                <div class="window-header">📊 RESUMO DIÁRIO</div>
+                <div class="dash-grid">
+                    <div class="dash-card"><h3>FATURADO HOJE</h3><h1 id="dash-faturado">R$ 0,00</h1></div>
+                    <div class="dash-card"><h3>A FATURAR</h3><h1 id="dash-pendente">R$ 0,00</h1></div>
+                </div>
+                <div class="form-section">
+                    <input type="text" id="busca-hist" placeholder="PESQUISAR PEDIDO (Nº, DOC, NOME)..." oninput="renderDashTable()">
+                    <table class="classic-table">
+                        <thead><tr><th>PEDIDO</th><th>CLIENTE</th><th>DATA</th><th>VALOR</th><th>STATUS</th></tr></thead>
+                        <tbody id="body-dash-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="section-estoque" class="content-section hidden">
+                <div class="window-header">📦 CONTROLE DE ESTOQUE</div>
+                <div class="admin-only" style="padding:10px;">
+                    <button class="classic-btn" onclick="abrirModalEstoque()">+ NOVO PRODUTO</button>
+                    <button class="classic-btn" onclick="gerarLevantamento()">REPOSIÇÃO</button>
+                </div>
+                <table class="classic-table">
+                    <thead><tr><th>SKU</th><th>NOME</th><th>CUSTO</th><th>VAREJO</th><th>ATACADO</th><th>QTD</th><th>AÇÃO</th></tr></thead>
+                    <tbody id="body-estoque"></tbody>
+                </table>
+            </section>
+
+            <section id="section-despacho" class="content-section hidden">
+                <div class="window-header">🚚 GERAR ORDEM DE DESPACHO (LOGÍSTICA)</div>
+                <div class="classic-border">
+                    <input type="text" id="d-cliente" placeholder="NOME DO CLIENTE/EMPRESA">
+                    <input type="text" id="d-busca" placeholder="ADICIONAR ITEM AO DESPACHO..." oninput="buscarProdutoDespacho()">
+                    <div id="despacho-resultados" class="dropdown"></div>
+                    <table class="classic-table">
+                        <thead><tr><th>SKU</th><th>PRODUTO</th><th>QTD</th><th>UNIT.</th><th>TOTAL</th><th>AÇÃO</th></tr></thead>
+                        <tbody id="lista-despacho"></tbody>
+                    </table>
+                    <div style="margin-top:10px; display:flex; gap:10px;">
+                        <button class="classic-btn btn-save" onclick="imprimirDespachoDireto()">IMPRIMIR ORDEM AGORA</button>
+                        <button class="classic-btn" onclick="limparDespacho()">LIMPAR</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="section-logins" class="content-section hidden admin-only">
+                <div class="window-header">👥 GESTÃO DE ACESSOS</div>
+                <div class="form-section">
+                    <input type="text" id="u-user" placeholder="USUÁRIO">
+                    <input type="text" id="u-pass" placeholder="SENHA">
+                    <select id="u-role"><option value="vendedor">VENDEDOR</option><option value="admin">ADMIN</option></select>
+                    <button class="classic-btn" onclick="criarUser()">CADASTRAR</button>
+                </div>
+                <table class="classic-table">
+                    <thead><tr><th>USUÁRIO</th><th>SENHA</th><th>CARGO</th><th>AÇÃO</th></tr></thead>
+                    <tbody id="body-users"></tbody>
+                </table>
+            </section>
+        </main>
+
+        <nav class="footer-nav no-print">
+            <button onclick="showSection('section-vendas')">PEDIDO</button>
+            <button class="admin-only" onclick="showSection('section-faturamento')">FATURAR</button>
+            <button class="admin-only" onclick="showSection('section-dash')">DASH</button>
+            <button onclick="showSection('section-despacho')">DESPACHO</button>
+            <button onclick="showSection('section-estoque')">ESTOQUE</button>
+            <button class="admin-only" onclick="showSection('section-logins')">LOGINS</button>
+            <div class="nav-spacer"></div>
+            <button class="btn-save" onclick="finalizarPedidoVenda()">GRAVAR [F10]</button>
+            <button class="btn-exit" onclick="logout()">SAIR</button>
+        </nav>
+    </div>
+
+    <div id="modal-faturar" class="modal hidden no-print">
+        <div class="auth-card" style="width: 400px;">
+            <div class="window-header">DADOS DO FATURAMENTO</div>
+            <div class="window-body">
+                <input type="hidden" id="fat-id">
+                <label>CPF/CNPJ (OPCIONAL)</label><input type="text" id="fat-doc">
+                <label>ENDEREÇO DE ENTREGA</label><input type="text" id="fat-endereco">
+                <label>FORMA DE PAGAMENTO</label><input type="text" id="fat-forma">
+                <button class="classic-btn btn-save" onclick="executarFaturamento()">CONFIRMAR PAGAMENTO</button>
+                <button class="classic-btn" onclick="fecharModais()">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-estoque" class="modal hidden no-print">
+        <div class="auth-card" style="width: 400px;">
+            <div class="window-header">PRODUTO</div>
+            <div class="window-body">
+                <input type="hidden" id="est-edit-id">
+                <label>SKU (VAZIO = AUTO)</label><input type="text" id="est-sku">
+                <label>NOME</label><input type="text" id="est-nome">
+                <label>CUSTO</label><input type="number" id="est-custo">
+                <label>VAREJO</label><input type="number" id="est-varejo">
+                <label>ATACADO</label><input type="number" id="est-atacado">
+                <label>ESTOQUE</label><input type="number" id="est-qtd">
+                <button class="classic-btn btn-save" onclick="salvarProduto()">SALVAR</button>
+                <button class="classic-btn" onclick="fecharModais()">FECHAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="area-impressao" class="print-only"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
